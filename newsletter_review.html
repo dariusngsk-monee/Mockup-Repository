@@ -1,0 +1,1333 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[Everyday AI] AI Weekly — Reviewer View</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <style>
+
+    /* ============================================================
+       BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      background: #F2F0EB;
+      color: #0D1117;
+      font-size: 15px;
+      line-height: 1.65;
+      overflow: hidden; /* shell handles scrolling */
+    }
+
+    /* ============================================================
+       TOP NAVIGATION BAR
+    ============================================================ */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      background: #0C0F18;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      height: 64px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .nav-logo { height: 28px; width: auto; display: block; }
+
+    .nav-sep {
+      width: 1px;
+      height: 22px;
+      background: rgba(255,255,255,0.18);
+      flex-shrink: 0;
+    }
+
+    .nav-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Reviewer mode pill — amber, sits between brand and controls */
+    .reviewer-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 5px;
+      background: rgba(184,150,62,0.15);
+      border: 1px solid rgba(184,150,62,0.3);
+      font-size: 11px;
+      font-weight: 700;
+      color: #D4A855;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .reviewer-mode-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #D4A855;
+      flex-shrink: 0;
+    }
+
+    /* Nav right controls */
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Reader view toggle button */
+    .view-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: transparent;
+      color: rgba(255,255,255,0.7);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .view-toggle-btn:hover {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+    }
+
+    .view-toggle-btn svg { flex-shrink: 0; }
+
+    /* Issue navigator */
+    .issue-nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-arrow {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: rgba(255,255,255,0.4);
+      font-size: 22px;
+      font-weight: 300;
+      cursor: pointer;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s, background 0.15s;
+      line-height: 1;
+    }
+
+    .nav-arrow:hover:not(:disabled) { color: #fff; background: rgba(255,255,255,0.08); }
+    .nav-arrow:disabled { color: rgba(255,255,255,0.16); cursor: default; }
+
+    .issue-picker { position: relative; }
+
+    .issue-pill-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.13);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.8);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+      min-width: 185px;
+      justify-content: space-between;
+    }
+
+    .issue-pill-btn:hover, .issue-pill-btn.open {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .issue-caret {
+      color: rgba(255,255,255,0.35);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .issue-pill-btn.open .issue-caret { transform: rotate(180deg); }
+
+    .issue-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 210px;
+      background: #fff;
+      border: 1px solid #E4E1DC;
+      border-radius: 8px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+      overflow: hidden;
+      z-index: 300;
+    }
+
+    .issue-dropdown.open { display: block; }
+
+    .dropdown-header {
+      padding: 10px 16px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #9CA3AF;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      border-bottom: 1px solid #F0EDE8;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #F5F2ED;
+      transition: background 0.1s;
+    }
+
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: #FBF9F5; }
+    .dropdown-item.active { background: #FBF9F5; }
+
+    .dropdown-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #D1CCC4;
+      flex-shrink: 0;
+    }
+
+    .dropdown-item.active .dropdown-dot { background: #B8963E; }
+    .dropdown-issue-num { font-size: 13px; font-weight: 700; color: #0D1117; }
+    .dropdown-item.active .dropdown-issue-num { color: #B8963E; }
+    .dropdown-issue-date { font-size: 12px; color: #9CA3AF; margin-top: 1px; }
+
+    /* ============================================================
+       REVIEW SHELL — flex row below the fixed nav
+    ============================================================ */
+    .review-shell {
+      display: flex;
+      height: calc(100vh - 64px);
+      margin-top: 64px;
+    }
+
+    /* ============================================================
+       CONTENT AREA — scrollable newsletter
+    ============================================================ */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      min-width: 0;
+    }
+
+    .page-content {
+      padding: 32px 36px 56px;
+    }
+
+    /* ============================================================
+       ARTICLE GRID — 2 columns, 5th spans full width
+    ============================================================ */
+    .articles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .card:last-child { grid-column: 1 / -1; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #E4E1DC;
+      border-top-width: 3px;
+      border-radius: 2px 2px 4px 4px;
+      padding: 20px 22px 18px;
+      transition: box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover { box-shadow: 0 6px 28px rgba(0,0,0,0.08); }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .card-meta { font-size: 11px; color: #9CA3AF; }
+
+    .card-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #fff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-headline {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0D1117;
+      margin-bottom: 9px;
+      line-height: 1.4;
+    }
+
+    .card:last-child .card-headline { font-size: 19px; }
+
+    .card-summary {
+      font-size: 13px;
+      color: #4B5563;
+      line-height: 1.75;
+      margin-bottom: 14px;
+      flex: 1;
+    }
+
+    .card-divider {
+      border: none;
+      border-top: 1px solid #F0EDE8;
+      margin: 0 0 12px;
+    }
+
+    .card-takeaway {
+      border-left: 3px solid #B8963E;
+      background: #FBF8EF;
+      padding: 8px 12px;
+      border-radius: 0 4px 4px 0;
+      margin-bottom: 14px;
+    }
+
+    .card-takeaway-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #B8963E;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 3px;
+    }
+
+    .card-takeaway-sep { color: #D4B97A; margin: 0 4px; }
+
+    .card-takeaway-text { font-size: 13px; color: #3C4149; line-height: 1.6; }
+
+    .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+
+    /* Replace button — visible only in reviewer mode */
+    .replace-btn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #9CA3AF;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+      transition: color 0.15s;
+    }
+
+    .replace-btn:hover { color: #4B5563; }
+
+    body.reviewer-active .replace-btn { display: inline-flex; }
+
+    /* Inline editing — only active in reviewer mode */
+    body.reviewer-active .card-headline[contenteditable],
+    body.reviewer-active .card-summary[contenteditable],
+    body.reviewer-active .card-takeaway-text[contenteditable] {
+      border-radius: 3px;
+      outline: none;
+      transition: box-shadow 0.15s;
+      cursor: text;
+    }
+
+    body.reviewer-active .card-headline[contenteditable]:hover,
+    body.reviewer-active .card-summary[contenteditable]:hover,
+    body.reviewer-active .card-takeaway-text[contenteditable]:hover {
+      box-shadow: 0 0 0 2px #E8D9A8;
+    }
+
+    body.reviewer-active .card-headline[contenteditable]:focus,
+    body.reviewer-active .card-summary[contenteditable]:focus,
+    body.reviewer-active .card-takeaway-text[contenteditable]:focus {
+      box-shadow: 0 0 0 2px #B8963E;
+      background: #FDFBF5;
+    }
+
+    /* Card loading overlay (while agent fetches replacement) */
+    .card.loading {
+      position: relative;
+      pointer-events: none;
+    }
+
+    .card.loading::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.85);
+      border-radius: inherit;
+      z-index: 1;
+    }
+
+    .card-loading-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #B8963E;
+      z-index: 2;
+      gap: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #E8D9A8;
+      border-top-color: #B8963E;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .card-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: #B8963E;
+      text-decoration: none;
+    }
+
+    .card-link:hover { color: #8B6E28; text-decoration: underline; }
+
+    /* ============================================================
+       REVIEW PANEL — right sidebar, sticky
+    ============================================================ */
+    .review-panel {
+      width: 300px;
+      min-width: 300px;
+      background: #fff;
+      border-left: 1px solid #E4E1DC;
+      overflow-y: auto;
+      flex-shrink: 0;
+      transition: width 0.3s ease, min-width 0.3s ease, opacity 0.25s ease;
+    }
+
+    .review-panel.hidden {
+      width: 0;
+      min-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      border-left: none;
+    }
+
+    /* Gold top border marks it as distinct from content */
+    .panel-header {
+      border-top: 3px solid #B8963E;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid #F0EDE8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0D1117;
+      letter-spacing: 0.2px;
+    }
+
+    /* Each section in the panel */
+    .ps {
+      padding: 16px 20px;
+      border-bottom: 1px solid #F0EDE8;
+    }
+
+    .ps:last-child { border-bottom: none; }
+
+    .ps-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #9CA3AF;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      margin-bottom: 10px;
+    }
+
+    /* STATUS BADGE */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .status-badge::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-badge.pending {
+      background: #FBF8EF;
+      color: #8B6E28;
+      border: 1px solid #E8D9A8;
+    }
+
+    .status-badge.pending::before { background: #B8963E; }
+
+    .status-badge.approved {
+      background: #EDFBF4;
+      color: #1A6B48;
+      border: 1px solid #A3E3C2;
+    }
+
+    .status-badge.approved::before { background: #1A9E63; }
+
+    .status-badge.changes {
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+    }
+
+    .status-badge.changes::before { background: #DC2626; }
+
+    /* AI CURATION section */
+    .ai-note {
+      font-size: 12px;
+      color: #6B7280;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ai-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #EFF8F3;
+      border: 1px solid #A3E3C2;
+      font-size: 10px;
+      font-weight: 700;
+      color: #1A6B48;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .panel-article-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .panel-article-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .pa-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #D1CCC4;
+      flex-shrink: 0;
+      margin-top: 5px;
+      transition: background 0.3s;
+    }
+
+    .pa-dot.checked { background: #1A9E63; }
+
+    .pa-title {
+      font-size: 12px;
+      color: #4B5563;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* REVIEWER section */
+    .reviewer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reviewer-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #0C0F18;
+      color: #D4A855;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.3px;
+    }
+
+    .reviewer-name { font-size: 13px; font-weight: 700; color: #0D1117; }
+    .reviewer-role { font-size: 11px; color: #9CA3AF; margin-top: 1px; }
+
+    /* ACTION BUTTONS */
+    .btn-approve {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: none;
+      background: #0C0F18;
+      color: #D4A855;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      margin-bottom: 8px;
+    }
+
+    .btn-approve:hover:not(:disabled) { background: #1a1f32; }
+
+    .btn-approve:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .approval-timestamp {
+      font-size: 11px;
+      color: #1A6B48;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    /* Reader mode overlay — shown briefly on toggle */
+    .reader-mode-bar {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 500;
+      background: #0C0F18;
+      color: rgba(255,255,255,0.8);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+
+    .reader-mode-bar.visible { display: block; }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 900px) {
+      .articles { grid-template-columns: 1fr; }
+      .card:last-child { grid-column: auto; }
+      .card:last-child .card-headline { font-size: 16px; }
+      .review-panel { width: 260px; min-width: 260px; }
+    }
+
+    @media (max-width: 640px) {
+      .top-nav { padding: 0 16px; }
+      .nav-label, .nav-sep, .reviewer-mode-badge { display: none; }
+      .page-content { padding: 20px 14px 40px; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       TOP NAVIGATION BAR
+       Same brand as newsletter_mockup.html.
+       Adds: Reviewer Mode badge + Reader View toggle
+  ============================================================ -->
+  <nav class="top-nav">
+
+    <div class="nav-brand">
+      <img src="data:image/png;base64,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" class="nav-logo" alt="Monee" />
+      <div class="nav-sep"></div>
+      <span class="nav-label">AI Weekly Newsletter</span>
+    </div>
+
+    <!-- Centre badge -->
+    <div class="reviewer-mode-badge">Reviewer Mode</div>
+
+    <!-- Right controls -->
+    <div class="nav-controls">
+
+      <!-- Toggle between reviewer view and reader view -->
+      <button class="view-toggle-btn" id="viewToggleBtn" onclick="toggleView()">
+        <!-- Eye icon -->
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span id="viewToggleLabel">Reader View</span>
+      </button>
+
+      <!-- Issue navigator (same as newsletter_mockup.html) -->
+      <div class="issue-nav">
+        <button class="nav-arrow" id="prevBtn" aria-label="Previous issue">&#8249;</button>
+
+        <div class="issue-picker" id="issuePicker">
+          <button class="issue-pill-btn" id="issuePillBtn" aria-haspopup="listbox" aria-expanded="false">
+            <span id="pillText"></span>
+            <svg class="issue-caret" width="10" height="6" viewBox="0 0 10 6" fill="none">
+              <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="issue-dropdown" id="issueDropdown" role="listbox">
+            <div class="dropdown-header">All Issues</div>
+            <div id="dropdownItems"></div>
+          </div>
+        </div>
+
+        <button class="nav-arrow" id="nextBtn" aria-label="Next issue">&#8250;</button>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       REVIEW SHELL — content area (left) + reviewer panel (right)
+  ============================================================ -->
+  <div class="review-shell">
+
+    <!-- ============================================================
+         CONTENT AREA — newsletter articles (same as reader view)
+    ============================================================ -->
+    <div class="content-area" id="contentArea">
+      <main class="page-content">
+        <section class="articles" id="articlesContainer"></section>
+      </main>
+    </div>
+
+    <!-- ============================================================
+         REVIEWER PANEL
+         All review actions live here. State is UI-only for mockup.
+    ============================================================ -->
+    <aside class="review-panel" id="reviewPanel">
+
+      <div class="panel-header">
+        <span class="panel-title">Review Panel</span>
+      </div>
+
+      <!-- ISSUE STATUS -->
+      <div class="ps">
+        <div class="ps-label">Issue Status</div>
+        <div class="status-badge pending" id="statusBadge">Pending Review</div>
+      </div>
+
+      <!-- AI CURATION -->
+      <div class="ps">
+        <div class="ps-label">Content Source</div>
+        <div class="ai-note">
+          <span class="ai-chip">AI Agent</span>
+          5 articles sourced &amp; filtered
+        </div>
+        <div class="panel-article-list" id="panelArticleList"></div>
+      </div>
+
+      <!-- REVIEWER -->
+      <div class="ps">
+        <div class="ps-label">Reviewer</div>
+        <div class="reviewer-row">
+          <div class="reviewer-avatar">DN</div>
+          <div>
+            <div class="reviewer-name">Darius N.</div>
+            <div class="reviewer-role">Editor · AI Enablement</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="ps">
+        <div class="ps-label">Actions</div>
+        <button class="btn-approve" id="btnApprove" onclick="approveIssue()">
+          Approve Issue
+        </button>
+        <div class="approval-timestamp" id="approvalTimestamp" style="display:none">
+          <!-- populated on approve -->
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- Toast shown in Reader View -->
+  <div class="reader-mode-bar" id="readerModeBar">
+    Viewing as reader — this is exactly what they see
+  </div>
+
+<script>
+  /* ============================================================
+     THEME & SECTION COLOR DEFINITIONS (same as newsletter_mockup)
+  ============================================================ */
+  const THEMES = {
+    "Regulatory & Ethics":   { color: "#A78BDE" },
+    "Competitive Landscape": { color: "#5BB8D9" },
+    "New Tools & Feature":   { color: "#52C49A" },
+    "Real-World Case Study": { color: "#D4A855" }
+  };
+
+  const SECTION_COLORS = {
+    "Regulatory & Ethics":       "#3D2F7A",
+    "Competitive Landscape":     "#0B4A6B",
+    "New Tools & Feature Drops": "#1A5C3F",
+    "Real-World Case Study":     "#7A4A00",
+    "Wildcard / Editor's Pick":  "#6B1F1F"
+  };
+
+  /* ============================================================
+     ISSUES — same content array as newsletter_mockup.html
+     Add/edit issues here; the panel article list updates automatically.
+  ============================================================ */
+  const ISSUES = [
+
+    /* ============================================================
+       ISSUE #3 — Jun 19, 2026   ·   New Tools & Feature
+    ============================================================ */
+    {
+      number: 3,
+      date: "Jun 19, 2026",
+      theme: "New Tools & Feature",
+      articles: [
+
+        {
+          section: "Regulatory & Ethics",
+          headline: "EU AI Act Hits Its First Major Enforcement Milestone",
+          source: "Reuters",
+          readTime: "4 min read",
+          summary: "The EU AI Act crossed into enforcement territory this month, with regulators issuing formal notices to three large financial institutions over AI-driven credit scoring systems. This marks the first real test of the Act's teeth — and compliance teams across Europe are scrambling. High-risk AI systems in financial services now face mandatory audits and explainability requirements.",
+          relevance: "As Monee operates across regulated markets, this sets a precedent for how AI in lending and payments will need to be documented and governed.",
+          link: "#"
+        },
+
+        {
+          section: "Competitive Landscape",
+          headline: "Grab Launches AI-Powered Merchant Analytics Dashboard",
+          source: "Tech in Asia",
+          readTime: "3 min read",
+          summary: "Grab has quietly rolled out an AI-driven merchant intelligence layer that surfaces demand forecasting, pricing recommendations, and customer churn signals in a single dashboard. It's available to GrabFood and GrabMart merchants across SEA. The move positions Grab as more than a logistics layer — it's becoming a data intelligence platform for SMEs.",
+          relevance: "This is a direct play in the merchant analytics space where Monee also competes — worth tracking how merchants respond to AI-native tooling.",
+          link: "#"
+        },
+
+        {
+          section: "New Tools & Feature Drops",
+          headline: "Notion AI Adds Document Summarise & Compare Mode",
+          source: "The Verge",
+          readTime: "2 min read",
+          summary: "Notion AI shipped a long-requested feature: the ability to compare two documents side-by-side with AI-generated diff summaries. You can now ask 'what changed between these two policy drafts?' in plain English. It's particularly useful for legal, compliance, and ops teams managing evolving documentation.",
+          relevance: "For Monee teams managing regulatory docs, product specs, or internal policies, this could cut review cycles significantly — worth a trial.",
+          link: "#"
+        },
+
+        {
+          section: "Real-World Case Study",
+          headline: "How DBS Bank Deployed Real-Time AI Fraud Detection at Scale",
+          source: "MIT Technology Review",
+          readTime: "6 min read",
+          summary: "DBS shared details of its real-time AI fraud detection system, which now screens over 2 million transactions per day with a false positive rate under 0.3%. The system uses a multi-model ensemble approach — combining rule-based triggers with deep learning — and was built in-house over 18 months. The key lesson: clean transaction data was harder to get right than the models themselves.",
+          relevance: "Directly relevant to Monee's payments infrastructure — the data quality insight especially resonates as we scale transaction volumes.",
+          link: "#"
+        },
+
+        {
+          section: "Wildcard / Editor's Pick",
+          headline: "'Vibe Coding' Is Becoming a Real Skill — Even for Non-Engineers",
+          source: "Wired",
+          readTime: "5 min read",
+          summary: "A growing number of product managers, analysts, and ops leads are using AI tools to write working prototypes, automate spreadsheets, and build internal tools — without touching traditional code. The phenomenon, dubbed 'vibe coding', isn't replacing engineers but is closing the gap between idea and MVP for non-technical teams.",
+          relevance: "This is exactly the kind of AI leverage Monee's non-engineering teams can explore — lower barrier to automation without waiting for dev resources.",
+          link: "#"
+        }
+
+      ]
+    },
+
+    /* ============================================================
+       ISSUE #2 — Jun 12, 2026   ·   Competitive Landscape
+    ============================================================ */
+    {
+      number: 2,
+      date: "Jun 12, 2026",
+      theme: "Competitive Landscape",
+      articles: [
+
+        {
+          section: "Regulatory & Ethics",
+          headline: "MAS Updates AI Governance Framework for Financial Institutions",
+          source: "Monetary Authority of Singapore",
+          readTime: "5 min read",
+          summary: "The Monetary Authority of Singapore released updated guidance on responsible AI use in financial services, with new expectations around model explainability, bias testing, and vendor risk management. The guidance is non-binding for now but is expected to form the basis of formal regulation within 18 months.",
+          relevance: "As a fintech operating in Singapore-adjacent markets, Monee should begin mapping which AI systems fall under these emerging guidelines.",
+          link: "#"
+        },
+
+        {
+          section: "Competitive Landscape",
+          headline: "Shopee's AI Recommendation Revamp Delivers 18% Conversion Lift",
+          source: "Nikkei Asia",
+          readTime: "4 min read",
+          summary: "Shopee disclosed in its latest earnings commentary that a revamped AI recommendation engine contributed an 18% improvement in add-to-cart conversion rates across its SEA markets. The system now factors in real-time session context, not just historical purchase data.",
+          relevance: "For Monee's e-commerce touchpoints, this is a clear benchmark — contextual AI recommendations are table stakes in 2026, not a differentiator.",
+          link: "#"
+        },
+
+        {
+          section: "New Tools & Feature Drops",
+          headline: "OpenAI Launches o3-Mini API Tier for Enterprise Integrations",
+          source: "OpenAI Blog",
+          readTime: "3 min read",
+          summary: "OpenAI's new o3-mini API tier offers a cost-optimised reasoning model designed for enterprise workflows that need high accuracy without the latency and cost of full o3. Pricing is roughly 60% lower than o3 at comparable accuracy benchmarks for structured tasks.",
+          relevance: "Worth evaluating for any Monee internal tools that rely on document parsing, policy summarisation, or customer query routing.",
+          link: "#"
+        },
+
+        {
+          section: "Real-World Case Study",
+          headline: "Stripe's AI-Assisted Fraud Scoring: What Actually Changed",
+          source: "Stripe Engineering Blog",
+          readTime: "7 min read",
+          summary: "Stripe published a detailed engineering post on how they rebuilt Radar around an AI-native architecture. The key changes: migrating from hand-crafted features to learned embeddings, and introducing a 'dispute prediction' model that flags high-risk transactions before they settle. Fraud losses dropped 23% in the first six months.",
+          relevance: "The dispute prediction model concept is particularly transferable to Monee's payments stack — catching disputes before settlement is a meaningful cost lever.",
+          link: "#"
+        },
+
+        {
+          section: "Wildcard / Editor's Pick",
+          headline: "The Hidden Cost of Ignoring AI Upskilling Inside Your Company",
+          source: "Harvard Business Review",
+          readTime: "6 min read",
+          summary: "A new HBR study of 200 mid-sized companies found that those without structured AI upskilling programs were 40% more likely to experience AI project failures — not due to technology, but due to adoption gaps.",
+          relevance: "This is the business case for programmes like [Everyday AI] — internal AI literacy directly de-risks the company's AI investment.",
+          link: "#"
+        }
+
+      ]
+    },
+
+    /* ============================================================
+       ISSUE #1 — Jun 5, 2026   ·   Real-World Case Study
+    ============================================================ */
+    {
+      number: 1,
+      date: "Jun 5, 2026",
+      theme: "Real-World Case Study",
+      articles: [
+
+        {
+          section: "Regulatory & Ethics",
+          headline: "US Senate Passes First Federal AI Transparency Bill",
+          source: "The New York Times",
+          readTime: "4 min read",
+          summary: "The US Senate passed the Algorithmic Accountability Act, requiring companies above a certain size to conduct impact assessments for 'consequential' AI systems — those affecting hiring, lending, healthcare, or criminal justice.",
+          relevance: "Even as a SEA-focused company, our partners and vendors affected by this will shape the tools and APIs we can rely on.",
+          link: "#"
+        },
+
+        {
+          section: "Competitive Landscape",
+          headline: "Alipay Integrates Generative AI Across Its Customer Service Flow",
+          source: "South China Morning Post",
+          readTime: "3 min read",
+          summary: "Alipay has fully replaced its rule-based chatbot infrastructure with a generative AI system capable of handling disputes, refund requests, and account queries end-to-end. The system handles 85% of contacts without human escalation, cutting service costs 35% year-on-year.",
+          relevance: "This is the new benchmark for AI-assisted customer service in payments — sets expectations for what our customers will increasingly expect.",
+          link: "#"
+        },
+
+        {
+          section: "New Tools & Feature Drops",
+          headline: "Google Workspace Launches AI-Powered Smart Canvas for Teams",
+          source: "Google Blog",
+          readTime: "2 min read",
+          summary: "Google announced Smart Canvas, turning any Google Doc into a live project workspace — with AI-generated meeting notes, action item tracking, and automatic summarisation of comment threads. It integrates natively with Google Meet and Calendar.",
+          relevance: "For Monee teams heavily reliant on Google Workspace, this is a zero-friction AI upgrade that could save meaningful time on meeting follow-ups.",
+          link: "#"
+        },
+
+        {
+          section: "Real-World Case Study",
+          headline: "Klarna Cut Support Costs 40% With AI Agents — Here's What They Actually Did",
+          source: "Klarna Newsroom",
+          readTime: "8 min read",
+          summary: "Klarna's AI agent handles first-contact resolution for straightforward queries but was deliberately limited in dispute resolution. They invested heavily in human oversight workflows — the system flags uncertainty rather than guessing. The result: 40% cost reduction.",
+          relevance: "The design principle — AI for high-volume simple queries, humans for nuanced disputes — is a directly applicable blueprint for Monee's support operations.",
+          link: "#"
+        },
+
+        {
+          section: "Wildcard / Editor's Pick",
+          headline: "The 2-Minute AI Habit: How Small Daily Prompts Compound Over Time",
+          source: "Fast Company",
+          readTime: "4 min read",
+          summary: "A productivity researcher tracked 50 knowledge workers over 90 days and found that those who spent just 2 minutes per day experimenting with AI prompts saved an average of 45 minutes per week by month three. The habit, not the tool, was the key variable.",
+          relevance: "The most practical argument for teams dipping their toes in: consistency compounds, and 2 minutes is genuinely all it takes to start.",
+          link: "#"
+        }
+
+      ]
+    }
+
+  ]; /* end ISSUES */
+
+  /* ============================================================
+     REPLACEMENT POOL — 10 dummy articles for the ↻ Replace button
+  ============================================================ */
+  const REPLACEMENT_POOL = [
+    { section: "Regulatory & Ethics",      headline: "Singapore Proposes AI Liability Framework for Financial Services", source: "MAS", readTime: "5 min read", summary: "Singapore's Monetary Authority has released a consultation paper outlining how liability should be allocated when AI-driven decisions cause financial harm. The draft proposes a tiered model based on the degree of human oversight maintained by the deploying institution.", relevance: "As Monee scales AI-driven credit and KYC decisions, understanding our liability exposure under future MAS guidelines is directly relevant to product roadmap and risk teams.", link: "#" },
+    { section: "Competitive Landscape",    headline: "Sea Group's AI Patent Filings Surge 3× Year-on-Year", source: "Tech In Asia", readTime: "4 min read", summary: "Sea Group filed over 300 AI-related patents in the past 12 months, covering areas from fraud detection to personalised recommendation engines — a 3× increase on 2023 figures. Analysts see this as a defensive moat-building strategy ahead of intensifying regional competition.", relevance: "Knowing where Sea is investing in AI IP tells us which product capabilities our parent group is prioritising — useful context for Monee's own roadmap alignment conversations.", link: "#" },
+    { section: "New Tools & Feature Drops", headline: "Perplexity Launches Enterprise Search API for Internal Knowledge Bases", source: "The Verge", readTime: "3 min read", summary: "Perplexity AI has released an enterprise-grade API that lets companies connect their internal documentation, wikis, and databases to a conversational search layer. The API supports SSO, audit logs, and citation-level provenance tracking.", relevance: "A drop-in search layer over Monee's internal knowledge bases could meaningfully reduce the time staff spend hunting for policies, SOPs, and product specs — a strong candidate for a quick-win AI pilot.", link: "#" },
+    { section: "Real-World Case Study",     headline: "How ING Bank Cut KYC Processing Time 30% with AI Document Review", source: "Financial Times", readTime: "6 min read", summary: "ING deployed an AI document-review pipeline across its APAC onboarding workflow, reducing average KYC processing time from 4.2 days to under 3 days. The system flags inconsistencies for human review rather than making final decisions autonomously.", relevance: "Direct parallel to Monee's onboarding funnel — the 'flag for human review' model is a practical middle-ground between full automation and status quo, worth exploring with our compliance team.", link: "#" },
+    { section: "Wildcard / Editor's Pick", headline: "The 'AI-First' Hiring Trend: What Companies Are Actually Looking For", source: "Harvard Business Review", readTime: "5 min read", summary: "A survey of 400 hiring managers across financial services found that 'AI fluency' has overtaken Excel proficiency as the most-requested non-technical skill. However, the definition of fluency varies widely — from prompt literacy to understanding model limitations.", relevance: "As Monee builds out AI capabilities, aligning on what 'AI fluency' means for different roles will shape both our hiring bar and our internal upskilling programs.", link: "#" },
+    { section: "Regulatory & Ethics",      headline: "Australia's AI Safety Standards — What They Mean for APAC Fintechs", source: "ASIC", readTime: "4 min read", summary: "Australia's newly gazetted AI safety standards introduce mandatory explainability requirements for AI systems used in consumer credit decisions. APAC-headquartered fintechs operating in Australia must comply by Q3 2025.", relevance: "If Monee has or plans Australian operations, this is a compliance deadline — and the explainability framing is likely to spread to other APAC regulators within 18 months.", link: "#" },
+    { section: "Competitive Landscape",    headline: "ByteDance Quietly Rolls Out AI Retail Analytics Across TikTok Shop", source: "Bloomberg", readTime: "5 min read", summary: "ByteDance has embedded real-time AI demand-forecasting tools into TikTok Shop's seller dashboard, allowing merchants to predict sell-through rates and adjust pricing dynamically. The feature is currently in beta across Southeast Asia.", relevance: "TikTok Shop competes with Shopee and Lazada for GMV and seller loyalty — understanding how ByteDance is differentiating on AI tooling helps Monee anticipate shifts in the merchant payments landscape.", link: "#" },
+    { section: "New Tools & Feature Drops", headline: "Microsoft Copilot Now Summarises Voice Memos Directly in Teams", source: "Microsoft Blog", readTime: "3 min read", summary: "Microsoft's latest Copilot update adds native voice-memo transcription and summarisation inside Teams, generating action-item lists and decision logs from recorded meetings without any post-meeting effort from participants.", relevance: "Monee runs a large share of internal collaboration on Teams — this is a zero-cost productivity unlock available to all employees today, worth a quick internal comms nudge.", link: "#" },
+    { section: "Real-World Case Study",     headline: "Ant Group's AI Credit Scoring Model Reaches 200M Underbanked Users", source: "South China Morning Post", readTime: "6 min read", summary: "Ant Group's alternative credit scoring model, which uses transaction patterns and device data rather than traditional credit history, has now been used to extend credit to over 200 million users who were previously unscoreable. Default rates have stayed within expected ranges.", relevance: "The underbanked segment is central to Monee's mission — Ant's model validates that alternative data scoring works at scale, and raises the question of whether Monee should accelerate its own alternative-data credit roadmap.", link: "#" },
+    { section: "Wildcard / Editor's Pick", headline: "Why AI Systems Are Being Designed to Say 'I Don't Know' More Often", source: "MIT Technology Review", readTime: "4 min read", summary: "Researchers at MIT and Stanford are publishing findings on 'calibrated uncertainty' in AI — building systems that confidently express their own knowledge limits rather than confabulating answers. Several large enterprises are now requiring this as a vendor procurement criterion.", relevance: "For any AI tool Monee deploys that touches customers or compliance decisions, 'I don't know' is a feature, not a bug — this framing is useful for internal conversations about acceptable AI behaviour.", link: "#" }
+  ]; /* end REPLACEMENT_POOL */
+
+  /* ============================================================
+     STATE
+  ============================================================ */
+  let currentIndex      = 0;
+  let dropdownOpen      = false;
+  let readerMode        = false;
+  let reviewState       = 'pending'; // 'pending' | 'approved'
+  const usedReplacements = new Set();
+
+  /* ============================================================
+     HELPERS
+  ============================================================ */
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function today() {
+    const d = new Date();
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  /* ============================================================
+     DROPDOWN
+  ============================================================ */
+  function renderDropdown() {
+    document.getElementById('dropdownItems').innerHTML = ISSUES.map((issue, i) => `
+      <div class="dropdown-item ${i === currentIndex ? 'active' : ''}"
+           onclick="selectIssue(${i})" role="option">
+        <div class="dropdown-dot"></div>
+        <div>
+          <div class="dropdown-issue-num">Issue #${issue.number}</div>
+          <div class="dropdown-issue-date">${esc(issue.date)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleDropdown() {
+    dropdownOpen = !dropdownOpen;
+    document.getElementById('issueDropdown').classList.toggle('open', dropdownOpen);
+    document.getElementById('issuePillBtn').classList.toggle('open', dropdownOpen);
+  }
+
+  function closeDropdown() {
+    dropdownOpen = false;
+    document.getElementById('issueDropdown').classList.remove('open');
+    document.getElementById('issuePillBtn').classList.remove('open');
+  }
+
+  function selectIssue(index) {
+    currentIndex = index;
+    reviewState = 'pending';
+    closeDropdown();
+    renderIssue(index);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ============================================================
+     ISSUE RENDERER
+  ============================================================ */
+  function renderIssue(index) {
+    const issue = ISSUES[index];
+
+    /* Nav pill */
+    document.getElementById('pillText').textContent =
+      `Issue #${issue.number}  ·  ${issue.date}`;
+
+    document.getElementById('prevBtn').disabled = (index >= ISSUES.length - 1);
+    document.getElementById('nextBtn').disabled = (index <= 0);
+
+    renderDropdown();
+    renderArticles(issue);
+    renderPanelArticleList(issue);
+    resetReviewState();
+  }
+
+  function renderArticles(issue) {
+    document.getElementById('articlesContainer').innerHTML = issue.articles.map((article, i) => {
+      const tagColor = SECTION_COLORS[article.section] || "#374151";
+      return `
+        <article class="card" id="card-${i}" style="border-top-color:${tagColor}">
+          <div class="card-top">
+            <span class="card-meta">${esc(article.source)} &nbsp;&middot;&nbsp; ${esc(article.readTime)}</span>
+            <span class="card-tag" style="background:${tagColor}">${esc(article.section)}</span>
+          </div>
+          <h2 class="card-headline" contenteditable="true">${esc(article.headline)}</h2>
+          <p class="card-summary" contenteditable="true">${esc(article.summary)}</p>
+          <hr class="card-divider" />
+          <div class="card-takeaway">
+            <span class="card-takeaway-label">
+              Takeaway <span class="card-takeaway-sep">|</span> Why this matters to us
+            </span>
+            <p class="card-takeaway-text" contenteditable="true">${esc(article.relevance)}</p>
+          </div>
+          <div class="card-footer">
+            <button class="replace-btn" onclick="replaceArticle(${i})">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/>
+                <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+              </svg>
+              Replace article
+            </button>
+            <a class="card-link" href="${esc(article.link)}" target="_blank" rel="noopener">Read article &rarr;</a>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  /* Populate the article list in the panel */
+  function renderPanelArticleList(issue) {
+    document.getElementById('panelArticleList').innerHTML = issue.articles.map((a, i) => `
+      <div class="panel-article-item">
+        <div class="pa-dot" id="pa-dot-${i}"></div>
+        <div class="pa-title">${esc(a.headline)}</div>
+      </div>
+    `).join('');
+  }
+
+  /* ============================================================
+     REVIEW STATE MANAGEMENT
+  ============================================================ */
+  function resetReviewState() {
+    reviewState = 'pending';
+    const badge = document.getElementById('statusBadge');
+    badge.className = 'status-badge pending';
+    badge.textContent = 'Pending Review';
+
+    document.getElementById('btnApprove').disabled = false;
+    document.getElementById('btnApprove').textContent = 'Approve Issue';
+    document.getElementById('approvalTimestamp').style.display = 'none';
+
+    /* Reset article dots */
+    ISSUES[currentIndex].articles.forEach((_, i) => {
+      const dot = document.getElementById(`pa-dot-${i}`);
+      if (dot) dot.classList.remove('checked');
+    });
+  }
+
+  function approveIssue() {
+    if (reviewState === 'approved') return;
+    reviewState = 'approved';
+
+    /* Status badge */
+    const badge = document.getElementById('statusBadge');
+    badge.className = 'status-badge approved';
+    badge.textContent = 'Approved ✓';
+
+    /* Buttons */
+    document.getElementById('btnApprove').disabled = true;
+    document.getElementById('btnApprove').textContent = 'Issue Approved';
+
+    /* Timestamp */
+    const ts = document.getElementById('approvalTimestamp');
+    ts.style.display = 'flex';
+    ts.innerHTML = `
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      Approved by Darius N. · ${today()}
+    `;
+
+    /* Mark all article dots green */
+    ISSUES[currentIndex].articles.forEach((_, i) => {
+      const dot = document.getElementById(`pa-dot-${i}`);
+      if (dot) dot.classList.add('checked');
+    });
+  }
+
+  function replaceArticle(cardIndex) {
+    const card = document.getElementById(`card-${cardIndex}`);
+    if (!card) return;
+
+    /* Pick a replacement not currently shown and not already used this session */
+    const currentHeadlines = new Set(ISSUES[currentIndex].articles.map(a => a.headline));
+    const available = REPLACEMENT_POOL.filter(a =>
+      !currentHeadlines.has(a.headline) && !usedReplacements.has(a.headline)
+    );
+
+    if (!available.length) return; /* pool exhausted — silently bail */
+
+    const replacement = available[Math.floor(Math.random() * available.length)];
+    usedReplacements.add(replacement.headline);
+
+    /* Loading state */
+    card.classList.add('loading');
+    const label = document.createElement('div');
+    label.className = 'card-loading-label';
+    label.innerHTML = `<div class="spinner"></div>Finding a replacement…`;
+    card.appendChild(label);
+
+    setTimeout(() => {
+      /* Swap article data */
+      ISSUES[currentIndex].articles[cardIndex] = replacement;
+
+      /* Re-render both the grid and the panel list */
+      renderArticles(ISSUES[currentIndex]);
+      renderPanelArticleList(ISSUES[currentIndex]);
+    }, 1500);
+  }
+
+  /* ============================================================
+     READER VIEW TOGGLE
+  ============================================================ */
+  function toggleView() {
+    readerMode = !readerMode;
+
+    const panel  = document.getElementById('reviewPanel');
+    const label  = document.getElementById('viewToggleLabel');
+    const toast  = document.getElementById('readerModeBar');
+    const btn    = document.getElementById('viewToggleBtn');
+
+    if (readerMode) {
+      panel.classList.add('hidden');
+      document.body.classList.remove('reviewer-active');
+      label.textContent = '← Reviewer View';
+      /* swap eye icon for back arrow */
+      btn.querySelector('svg').innerHTML = `
+        <line x1="19" y1="12" x2="5" y2="12"/>
+        <polyline points="12 19 5 12 12 5"/>
+      `;
+      toast.classList.add('visible');
+    } else {
+      panel.classList.remove('hidden');
+      document.body.classList.add('reviewer-active');
+      label.textContent = 'Reader View';
+      btn.querySelector('svg').innerHTML = `
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      `;
+      toast.classList.remove('visible');
+    }
+  }
+
+  /* ============================================================
+     EVENT LISTENERS
+  ============================================================ */
+  document.getElementById('issuePillBtn').addEventListener('click', toggleDropdown);
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    if (currentIndex < ISSUES.length - 1) selectIssue(currentIndex + 1);
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    if (currentIndex > 0) selectIssue(currentIndex - 1);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (dropdownOpen && !document.getElementById('issuePicker').contains(e.target)) {
+      closeDropdown();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (dropdownOpen) closeDropdown();
+      if (readerMode) toggleView();
+    }
+  });
+
+  /* Initial render */
+  document.body.classList.add('reviewer-active');
+  renderIssue(0);
+</script>
+
+</body>
+</html>
